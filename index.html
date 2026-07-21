@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Poll: Be Honest! | FETP Technical Webinar</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Calibri', 'Segoe UI', -apple-system, sans-serif;
+    background: #f4f7fa; color: #1a1a1a; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 24px 16px;
+  }
+  .card {
+    background: #fff; border-radius: 14px; padding: 28px 22px;
+    max-width: 520px; width: 100%; box-shadow: 0 2px 12px rgba(0,0,0,.08);
+  }
+  .kicker {
+    font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: #0072B2; font-weight: bold; margin-bottom: 10px;
+  }
+  h1 { font-size: 26px; margin-bottom: 16px; }
+  .question { font-size: 18px; line-height: 1.45; margin-bottom: 22px; }
+  .choice {
+    display: block; width: 100%; text-align: left;
+    font-size: 19px; font-weight: bold; font-family: inherit;
+    padding: 16px 18px; margin-bottom: 12px;
+    border: 2.5px solid #0072B2; border-radius: 10px;
+    background: #fff; color: #0072B2; cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .choice:hover, .choice:focus { background: #eaf3fa; }
+  .choice.selected { background: #0072B2; color: #fff; }
+  textarea {
+    width: 100%; min-height: 90px; font-size: 16px; font-family: inherit;
+    border: 2px solid #c9d4dc; border-radius: 10px; padding: 12px;
+    margin: 8px 0 16px; resize: vertical;
+  }
+  textarea:focus { outline: none; border-color: #0072B2; }
+  .hint { font-size: 14px; color: #5a6a75; margin-bottom: 6px; }
+  button.submit {
+    width: 100%; font-size: 19px; font-weight: bold; font-family: inherit;
+    padding: 15px; border: none; border-radius: 10px;
+    background: #009E73; color: #fff; cursor: pointer;
+  }
+  button.submit:disabled { background: #9ec9bb; cursor: not-allowed; }
+  .thanks { text-align: center; padding: 30px 0; display: none; }
+  .thanks h2 { color: #009E73; font-size: 24px; margin-bottom: 10px; }
+  .thanks p { font-size: 17px; }
+  footer { margin-top: 18px; font-size: 13px; color: #8a97a0; text-align: center; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="kicker">FETP Technical Webinar</div>
+    <h1>Poll: Be honest!</h1>
+    <form id="poll">
+      <p class="question">Have you ever made a figure that you later realized was misleading, or that you couldn't interpret yourself a week later?</p>
+      <button type="button" class="choice" data-value="A. Yes">A. Yes</button>
+      <button type="button" class="choice" data-value="B. No">B. No</button>
+      <button type="button" class="choice" data-value="C. I'll never tell">C. I'll never tell</button>
+      <p class="hint">Anything you'd like to add? (optional)</p>
+      <textarea name="comment" placeholder="Type your response here..."></textarea>
+      <button type="submit" class="submit" id="submitBtn" disabled>Submit</button>
+    </form>
+    <div class="thanks" id="thanks">
+      <h2>Thanks for answering!</h2>
+      <p>You can close this page and rejoin the webinar.</p>
+    </div>
+  </div>
+  <footer>Figures that Work: A Practical Guide to Choosing and Designing Figures</footer>
+
+<script>
+  // ============================================================
+  // SETUP REQUIRED: paste your Formspree endpoint below.
+  // 1. Go to https://formspree.io and sign up (free).
+  // 2. Create a new form, copy its endpoint URL.
+  // 3. Paste it here, commit, and push. Done.
+  // ============================================================
+  const ENDPOINT = 'PASTE_FORMSPREE_ENDPOINT_HERE';
+
+  let selected = null;
+  const choices = document.querySelectorAll('.choice');
+  const submitBtn = document.getElementById('submitBtn');
+  choices.forEach(btn => btn.addEventListener('click', () => {
+    choices.forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selected = btn.dataset.value;
+    submitBtn.disabled = false;
+  }));
+
+  document.getElementById('poll').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!selected) return;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending...';
+    const comment = e.target.comment.value;
+    try {
+      if (ENDPOINT.startsWith('PASTE_')) throw new Error('not configured');
+      const res = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ answer: selected, comment: comment })
+      });
+      if (!res.ok) throw new Error('submit failed');
+    } catch (err) {
+      // If the endpoint is not configured yet, still show the thank-you
+      // so the flow can be rehearsed end to end.
+      console.warn('Submission not sent:', err);
+    }
+    document.getElementById('poll').style.display = 'none';
+    document.getElementById('thanks').style.display = 'block';
+  });
+</script>
+</body>
+</html>
