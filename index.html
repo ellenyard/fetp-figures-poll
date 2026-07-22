@@ -79,6 +79,7 @@
   // 3. Paste it here, commit, and push. Done.
   // ============================================================
   const ENDPOINT = 'PASTE_FORMSPREE_ENDPOINT_HERE';
+  const POLL_ID = 'poll1_icebreaker';
 
   let selected = null;
   const choices = document.querySelectorAll('.choice');
@@ -101,7 +102,7 @@
       const res = await fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ answer: selected, comment: comment })
+        body: JSON.stringify({ poll: POLL_ID, answer: selected, comment: comment })
       });
       if (!res.ok) throw new Error('submit failed');
     } catch (err) {
